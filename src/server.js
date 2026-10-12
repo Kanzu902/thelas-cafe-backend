@@ -3,8 +3,15 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { query } from './db.js';
+import { HttpError } from './util.js';
 import authRoutes from './routes/auth.js';
 import staffRoutes from './routes/staff.js';
+import orderRoutes from './routes/orders.js';
+import stockRoutes from './routes/stocks.js';
+import returnRoutes from './routes/returns.js';
+import categoryRoutes from './routes/categories.js';
+import promoRoutes from './routes/promos.js';
+import testimonialRoutes from './routes/testimonials.js';
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   console.error('JWT_SECRET wajib diisi minimal 32 karakter acak (lihat .env.example)');
@@ -13,11 +20,16 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 
 const app = express();
 app.set('trust proxy', 1); // Render berada di belakang proxy
+app.set('etag', false);
 app.use(helmet());
 
 const origins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
 app.use(cors({ origin: origins.length ? origins : false }));
 app.use(express.json({ limit: '100kb' }));
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store'); // data pesanan harus selalu terbaru
+  next();
+});
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -30,9 +42,19 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/staff', staffRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/stocks', stockRoutes);
+app.use('/api/returns', returnRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/promos', promoRoutes);
+app.use('/api/testimonials', testimonialRoutes);
 
 app.use((req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }));
 app.use((err, req, res, next) => {
+  if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+  if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Format data tidak valid' });
+  if (err?.code === '23505') return res.status(409).json({ error: 'Data sudah ada' });
+  if (err?.code === '23503') return res.status(409).json({ error: 'Data masih dipakai oleh data lain' });
   console.error(err);
   res.status(500).json({ error: 'Terjadi kesalahan pada server' });
 });
