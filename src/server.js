@@ -12,6 +12,7 @@ import returnRoutes from './routes/returns.js';
 import categoryRoutes from './routes/categories.js';
 import promoRoutes from './routes/promos.js';
 import testimonialRoutes from './routes/testimonials.js';
+import reportRoutes from './routes/reports.js';
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   console.error('JWT_SECRET wajib diisi minimal 32 karakter acak (lihat .env.example)');
@@ -48,6 +49,7 @@ app.use('/api/returns', returnRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/promos', promoRoutes);
 app.use('/api/testimonials', testimonialRoutes);
+app.use('/api/reports', reportRoutes);
 
 app.use((req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }));
 app.use((err, req, res, next) => {
