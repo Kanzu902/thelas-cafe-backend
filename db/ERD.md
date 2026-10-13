@@ -17,13 +17,18 @@ erDiagram
   STAFF ||--o{ RETURNS : "memproses"
   STAFF ||--o{ STOCK_MOVEMENTS : "penyesuaian"
 
-  STAFF {
+    STAFF {
     bigint id PK
     varchar name
     varchar username UK
     staff_role role
     text pin_hash
     boolean is_active
+    timestamptz created_at
+    timestamptz updated_at
+    varchar job_title
+    int failed_attempts
+    timestamptz locked_until
   }
   CATEGORIES {
     int id PK
@@ -137,4 +142,6 @@ erDiagram
 | `customers` dibuat dari nomor WhatsApp | Menggantikan `CustomerSummary` yang dihitung di frontend; statistik lewat view `v_customer_summary` |
 | Testimoni memakai satu kolom `is_visible` | `status` dan `isApproved` di Firestore menyimpan hal yang sama |
 | `staff.pin_hash` (bcrypt) | PIN tidak pernah disimpan atau dikirim ke frontend |
+| Penguncian akun staf | `failed_attempts` dan `locked_until` (migrasi 002): 5 kali salah mengunci akun 15 menit, direset saat login berhasil |
+| Username huruf kecil | Constraint `chk_staff_username_lower` mencegah username ganda yang hanya beda huruf besar |
 | `product_variants` terpisah | Satu produk bisa punya 1 sampai 4 varian dengan harga berbeda |
