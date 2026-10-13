@@ -8,6 +8,7 @@ REST API untuk aplikasi pemesanan Thela's Cafe. Dibuat dengan Node.js, Express, 
 - Manajemen staf (khusus admin).
 - API pesanan, stok, retur, kategori, promo, dan testimoni.
 - Skema database 14 tabel + view `v_customer_summary`, beserta ERD.
+- Laporan khusus admin: penjualan harian, produk terlaris, pendapatan per metode bayar (`/api/reports/daily-sales`, `/top-products`, `/payment-methods`, filter `?from=YYYY-MM-DD&to=YYYY-MM-DD`).
 
 ## Aturan bisnis utama
 
