@@ -4,18 +4,18 @@
 erDiagram
   CATEGORIES ||--o{ PRODUCTS : "mengelompokkan"
   PRODUCTS ||--|{ PRODUCT_VARIANTS : "punya varian"
-  PRODUCTS ||--|| STOCKS : "stok saat ini"
+  PRODUCTS ||--o| STOCKS : "stok saat ini"
   PRODUCTS ||--o{ STOCK_MOVEMENTS : "riwayat stok"
   PRODUCTS ||--o{ ORDER_ITEMS : "terjual sebagai"
-  CUSTOMERS ||--o{ ORDERS : "memesan"
+  CUSTOMERS |o--o{ ORDERS : "memesan"
   ORDERS ||--|{ ORDER_ITEMS : "berisi"
   ORDERS ||--|| PAYMENTS : "dibayar lewat"
   ORDERS ||--o{ RETURNS : "dapat diretur"
-  ORDERS ||--o{ STOCK_MOVEMENTS : "memicu"
-  STAFF ||--o{ ORDERS : "input manual"
-  STAFF ||--o{ PAYMENTS : "konfirmasi"
-  STAFF ||--o{ RETURNS : "memproses"
-  STAFF ||--o{ STOCK_MOVEMENTS : "penyesuaian"
+  ORDERS |o--o{ STOCK_MOVEMENTS : "memicu"
+  STAFF |o--o{ ORDERS : "input manual"
+  STAFF |o--o{ PAYMENTS : "konfirmasi"
+  STAFF |o--o{ RETURNS : "memproses"
+  STAFF |o--o{ STOCK_MOVEMENTS : "penyesuaian"
 
     STAFF {
     bigint id PK
