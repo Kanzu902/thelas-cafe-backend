@@ -2,6 +2,7 @@ import 'dotenv/config'; // harus paling atas
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import { query } from './db.js';
 import { HttpError } from './util.js';
 import authRoutes from './routes/auth.js';
@@ -27,6 +28,7 @@ app.use(helmet());
 
 const origins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
 app.use(cors({ origin: origins.length ? origins : false }));
+app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, message: { error: 'Terlalu banyak permintaan. Coba lagi sebentar.' } }));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store'); // data pesanan harus selalu terbaru
