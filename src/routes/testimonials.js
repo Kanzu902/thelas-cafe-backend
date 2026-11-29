@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { query } from '../db.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { HttpError, bad, str, wrap } from '../util.js';
@@ -48,6 +49,39 @@ router.post(
       [name, comment, parseRating(b.rating ?? 5), visible]
     );
     res.status(201).json(dto(rows[0]));
+  })
+);
+
+
+// Ulasan dari pelanggan: hanya untuk pesanan yang sudah Selesai.
+// Masuk dalam keadaan tersembunyi sampai admin menampilkannya.
+const reviewLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Terlalu banyak ulasan dari perangkat ini. Coba lagi nanti.' },
+});
+
+router.post(
+  '/review',
+  reviewLimiter,
+  wrap(async (req, res) => {
+    const b = req.body ?? {};
+    const orderNumber = str(b.orderNumber, 32);
+    const comment = str(b.comment, 500);
+    if (!orderNumber) throw bad('Kode pesanan wajib diisi');
+    if (!comment) throw bad('Ulasan tidak boleh kosong');
+    const rating = parseRating(b.rating);
+    const { rows: found } = await query('SELECT customer_name, status FROM orders WHERE order_number = $1', [orderNumber]);
+    if (!found[0]) throw new HttpError(404, 'Pesanan tidak ditemukan');
+    if (found[0].status !== 'Selesai') throw new HttpError(409, 'Ulasan hanya bisa dikirim setelah pesanan selesai');
+    const name = String(found[0].customer_name).trim().split(/\s+/)[0].slice(0, 30) || 'Pelanggan';
+    await query(
+      'INSERT INTO testimonials (customer_name, comment, rating, is_visible) VALUES ($1, $2, $3, FALSE)',
+      [name, comment, rating]
+    );
+    res.status(201).json({ ok: true });
   })
 );
 
